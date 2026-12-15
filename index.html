@@ -75,12 +75,17 @@ body.m{display:block;height:100vh;height:100dvh}
 .tile b{font-size:17px;font-weight:600;line-height:1.25}
 .tile small{font-size:12px;font-weight:600;line-height:1.2;letter-spacing:.24px;color:rgba(25,26,23,.6)}
 .tile.sel{box-shadow:0 0 0 2px #191a17,0 0 0 4px #f5f5f1}
-#who-picked{position:absolute;left:20px;right:20px;top:239px;display:flex;flex-direction:column;gap:64px}
-#dd{width:100%;height:46px;border-radius:14px;padding:6px 32px 6px 12px;display:flex;align-items:center;position:relative;border:0;font-size:17px;font-weight:600;line-height:1.25;text-align:left}
-.cb{display:flex;flex-direction:column;gap:16px}
-#chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:#aaa6a6;border:0;border-radius:16px;padding:8px 14px;font-size:15px;font-weight:600;line-height:1.25}
-.chip.on{background:#fff}
+#wtray{position:absolute;left:0;top:220px;width:402px;bottom:0;border-radius:36px 36px 0 0;padding:24px 24px 110px;display:flex;flex-direction:column;gap:20px;z-index:30;box-shadow:0 -10px 40px rgba(0,0,0,.25);color:#191a17}
+#wtray h2{font-size:36px;font-weight:600;line-height:1;letter-spacing:-.72px;text-align:center}
+.wg{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.wg .lbl{color:#191a17;text-align:center}
+#wl{display:flex;flex-direction:column;gap:6px;overflow-y:auto;scrollbar-width:none;min-height:0}
+#wl::-webkit-scrollbar{display:none}
+#wl .li.on{background:rgba(255,255,255,.75)}
+#wl .li.on span::before{content:'✓ '}
+#wtray .next{flex:none}
+.m #wtray{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.short #wl .li{padding-top:12px;padding-bottom:12px}
 
 .opts{position:absolute;left:20px;right:20px;display:flex;flex-direction:column;gap:6px}
 .opt{border:0;border-radius:18px;padding:16px 24px;font-size:36px;letter-spacing:-.72px;line-height:1;font-weight:600}
@@ -216,10 +221,6 @@ button.card{box-shadow:0 0 0 0 rgba(25,26,23,0);animation:hint 2.4s 1.4s ease-in
   <section class="view" id="v-who">
     <h1 class="q">Who is it for?</h1>
     <div id="who-tiles"><p class="lbl">I’m looking for</p><div id="tiles"></div></div>
-    <div id="who-picked" hidden>
-      <button id="dd" class="tap"><span></span><svg class="chev" viewBox="0 0 16 16"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="#191a17" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="cb"><p class="lbl">Any access needs? (optional)</p><div id="chips"></div></div>
-    </div>
     <div class="bottom"><p class="signin">Have an account?<br>Sign in to use saved people</p><div class="row"><button class="next tap" data-next="who">Next</button></div></div>
   </section>
 
@@ -276,6 +277,7 @@ button.card{box-shadow:0 0 0 0 rgba(25,26,23,0);animation:hint 2.4s 1.4s ease-in
   </section>
 
   <div id="scrim"></div>
+  <div id="wtray" hidden><h2></h2><div class="wg"><p class="lbl">Any access needs? (optional)</p><div id="wl"></div></div><button class="next tap" id="wnext">Next</button></div>
   <div id="lsheet" hidden><h2></h2><div class="litems"></div></div>
 
   <div id="bsheet" hidden>
@@ -377,23 +379,20 @@ segs.forEach((s,i)=>s.onclick=()=>{const f=info(),ci=f.findIndex(x=>!x.ok);if(ci
 /* who */
 const tilesEl=$('#tiles');
 tilesEl.innerHTML=WHO.map((w,i)=>`<button class="tile tap" data-i="${i}" style="background:${w.c};width:${w.w}px"><b><span>${w.n}</span></b><small>${w.s}</small></button>`).join('');
-function renderChips(){$('#chips').innerHTML=ACC.map((a,i)=>`<button class="chip tap ${S.acc.has(i)?'on':''}" data-i="${i}">${S.acc.has(i)?'✓ ':''}${a[0]}</button>`).join('')}
+function renderChips(){$('#wl').innerHTML=ACC.map((x,i)=>`<button class="li tap ${S.acc.has(i)?'on':''}" data-i="${i}"><span>${x[0]}</span></button>`).join('')}
 renderChips();
-function whoMode(m){UI.who=m;V('who').classList.toggle('picked',m==='picked');$('#who-tiles').hidden=m!=='tiles';$('#who-picked').hidden=m!=='picked';
- if(S.who!=null){$('#dd').style.background=WHO[S.who].c;$('#dd span').textContent=WHO[S.who].n}
- [...tilesEl.children].forEach((t,i)=>t.classList.toggle('sel',i===S.who&&m==='tiles'));caption()}
-tilesEl.onclick=e=>{const t=e.target.closest('.tile');if(!t||busy())return;const i=+t.dataset.i;hold(760);S.who=i;updateProg();
- textFly(t.querySelector('span'),lab(0));
- const others=[...tilesEl.children].filter(x=>x!==t);
- others.forEach((o,k)=>A(o,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.9)'}],{duration:200,delay:k*25,fill:'forwards'}));
- A($('#who-tiles .lbl'),[{opacity:1},{opacity:0}],{duration:160,fill:'forwards'});
- setTimeout(()=>{const fr=R(t);whoMode('picked');document.querySelectorAll('#who-tiles *').forEach(x=>x.getAnimations().forEach(a=>a.cancel()));
-  const dd=$('#dd'),tr=R(dd);dd.style.visibility='hidden';
-  morph(fr,tr,{bg:WHO[i].c,r0:14,r1:14,ms:520}).then(()=>{dd.style.visibility=''});
-  const cb=[$('.cb .lbl'),...$('#chips').children];stagger(cb,260,35,12)},RM?0:170)};
-$('#dd').onclick=()=>{if(busy())return;hold(450);out($('#who-picked'),[{opacity:1},{opacity:0,transform:'translateY(-6px)'}],{duration:150},()=>{whoMode('tiles');
- [...tilesEl.children].forEach((t,j)=>A(t,[{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:SP.ms,easing:SP.e,delay:j*35}));A($('#who-tiles .lbl'),[{opacity:0},{opacity:1}],{duration:300})})};
-$('#chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const i=+c.dataset.i;S.acc.has(i)?S.acc.delete(i):S.acc.add(i);const on=S.acc.has(i);c.classList.toggle('on',on);c.textContent=(on?'✓ ':'')+ACC[i][0];A(c,[{transform:'scale(.9)'},{transform:'none'}],{duration:SP.ms,easing:SP.e})};
+const tray=$('#wtray');
+function whoMode(m){UI.who=m;[...tilesEl.children].forEach((t,i)=>t.classList.toggle('sel',i===S.who));caption()}
+function openTray(){if(S.who==null)return;const w=WHO[S.who];tray.style.background=w.c;tray.querySelector('h2').textContent=w.n;renderChips();
+ tray.hidden=false;scrim.classList.add('on');whoMode('tray');hold(420);
+ A(tray,[{transform:'translateY(100%)'},{transform:'none'}],{duration:SP.ms,easing:SP.e});
+ stagger([tray.querySelector('h2'),tray.querySelector('.lbl'),...$('#wl').children,$('#wnext')],90,30,18)}
+function closeTray(){if(UI.who!=='tray')return;scrim.classList.remove('on');whoMode('tiles');out(tray,[{transform:'none'},{transform:'translateY(100%)'}],{duration:300,easing:EI},()=>{tray.hidden=true})}
+tilesEl.onclick=e=>{const t=e.target.closest('.tile');if(!t||busy())return;const i=+t.dataset.i;hold(500);if(S.who!==i)S.acc.clear();S.who=i;updateProg();
+ textFly(t.querySelector('span'),lab(0));A(t,[{transform:'scale(.94)'},{transform:'none'}],{duration:SP.ms,easing:SP.e});
+ setTimeout(openTray,RM?0:140)};
+$('#wl').onclick=e=>{const c=e.target.closest('.li');if(!c)return;const i=+c.dataset.i;S.acc.has(i)?S.acc.delete(i):S.acc.add(i);c.classList.toggle('on',S.acc.has(i));A(c,[{transform:'scale(.95)'},{transform:'none'}],{duration:SP.ms,easing:SP.e})};
+$('#wnext').onclick=()=>go('where');
 
 /* where + what */
 const PS={where:{seg:1,items:BORO,k1:'boro',k2:'dist',big:true,next:'what'},what:{seg:2,items:TYPES,k1:'type',k2:'sub',big:false,next:'when'}};
@@ -416,7 +415,7 @@ function openSheet(n){const c=PS[n],it=c.items[S[c.k1]];UI.sheet=n;hold(380);she
  sheet.hidden=false;scrim.classList.add('on');A(sheet,[{transform:'translateY(100%)'},{transform:'none'}],{duration:SP.ms,easing:SP.e});
  stagger([sheet.querySelector('h2'),...[...L.children].slice(0,10)],80,28,18);caption()}
 function closeSheet(){if(!UI.sheet)return;UI.sheet=null;scrim.classList.remove('on');out(sheet,[{transform:'none'},{transform:'translateY(100%)'}],{duration:300,easing:EI},()=>{sheet.hidden=true});caption()}
-scrim.onclick=()=>{if(!busy())closeSheet()};
+scrim.onclick=()=>{if(busy())return;if(UI.who==='tray')closeTray();else closeSheet()};
 sheet.querySelector('.litems').onclick=e=>{const b=e.target.closest('.li');if(!b||busy())return;const n=UI.sheet,c=PS[n];S[c.k2]=+b.dataset.i;updateProg();hold(720);
  b.classList.add('sel');textFly(b.querySelector('span'),lab(c.seg));setTimeout(()=>{closeSheet();swapMode(n,'picked')},RM?0:110)};
 
@@ -429,7 +428,7 @@ $('#times').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b
 
 /* next / back buttons */
 document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{const n=b.dataset.next;
- if(n==='who'){if(S.who==null){shake(tilesEl);return}go('where');return}
+ if(n==='who'){if(S.who==null){shake(tilesEl);return}openTray();return}
  if(n==='when'){go('agenda');return}
  const c=PS[n],f=info()[c.seg];if(f.ok){go(c.next);return}
  if(S[c.k1]!=null&&c.items[S[c.k1]].list){openSheet(n);return}shake(V(n).querySelector('.opts'))});
@@ -495,7 +494,7 @@ function fromDetail(){const a=V('agenda'),card=$('#wc');a.hidden=false;const tr=
 
 function go(to){if(to===cur||busy())return;const from=cur,dir=ORDER.indexOf(to)>ORDER.indexOf(from)?1:-1;
  const h=hist.indexOf(to);if(h>=0)hist=hist.slice(0,h+1);else hist.push(to);
- if(UI.sheet)closeSheet();cur=to;phone.dataset.s=to;updateProg();setHash(to);
+ if(UI.sheet)closeSheet();if(from==='who'&&UI.who==='tray')closeTray();cur=to;phone.dataset.s=to;updateProg();setHash(to);
  if(STEPS.includes(from)&&STEPS.includes(to)){slide(V(from),V(to),dir);hold(540)}
  else if(from==='when'&&to==='agenda')toAgenda();
  else if(from==='agenda'&&STEPS.includes(to)){slide(V('agenda'),V(to),-1);hold(540)}
@@ -504,14 +503,15 @@ function go(to){if(to===cur||busy())return;const from=cur,dir=ORDER.indexOf(to)>
  else if(from==='detail'&&to==='booking')openBook();
  else if((from==='booking'||from==='confirm')&&to==='detail')closeBook();
  else if(from==='booking'&&to==='confirm')toConfirm();
+ if(to==='who'&&S.who!=null)setTimeout(()=>{if(cur==='who'&&UI.who!=='tray'){lock=0;openTray()}},RM?0:420);
  caption()}
 function back(){if(busy())return;if(UI.sheet){closeSheet();return}
  if(cur==='confirm'){go('detail');return}
- if(cur==='who'){if(UI.who==='picked')$('#dd').click();else A($('#bback'),[{transform:'none'},{transform:'translateX(-6px)'},{transform:'none'}],{duration:280});return}
+ if(cur==='who'){if(UI.who==='tray')closeTray();else A($('#bback'),[{transform:'none'},{transform:'translateX(-6px)'},{transform:'none'}],{duration:280});return}
  go(hist.length>1?hist[hist.length-2]:ORDER[ORDER.indexOf(cur)-1])}
 $('#bback').onclick=back;
 let repl=false;function setHash(n){try{if(location.hash.slice(1)===n)return;if(repl){history.replaceState(null,'','#'+n);repl=false}else location.hash=n}catch(e){}}
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(!ORDER.includes(h)||h===cur)return;if(UI.sheet){UI.sheet=null;scrim.classList.remove('on');sheet.hidden=true}lock=0;
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(!ORDER.includes(h)||h===cur)return;if(UI.sheet){UI.sheet=null;scrim.classList.remove('on');sheet.hidden=true}lock=0;if(UI.who==='tray'&&h!=='who'){tray.hidden=true;scrim.classList.remove('on');UI.who='tiles'}
  if(h==='who'&&cur==='confirm'){restart();return}
  if(h==='booking'&&cur==='confirm'){repl=true;go('detail');history.back();return}
  if(ORDER.indexOf(h)>ORDER.indexOf(cur)+1&&!hist.includes(h)){setHash(cur);return}
@@ -519,7 +519,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(!ORDER.incl
 try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 addEventListener('keydown',e=>{if(e.key==='Escape')back()});
 
-function restart(){lock=0;if(UI.sheet){UI.sheet=null;scrim.classList.remove('on');sheet.hidden=true}
+function restart(){lock=0;if(UI.who==='tray'){tray.hidden=true;scrim.classList.remove('on')}if(UI.sheet){UI.sheet=null;scrim.classList.remove('on');sheet.hidden=true}
  if(!bs.hidden)out(bs,[{transform:getComputedStyle(bs).transform},{transform:'translateY(100%)'}],{duration:380,easing:EI},()=>{bs.hidden=true;bs.className='';$('#bk').hidden=false;$('#cf').hidden=true});
  ['where','what','when','agenda','detail'].forEach(n=>{const v=V(n);if(!v.hidden)out(v,[{opacity:1},{opacity:0}],{duration:280},()=>{v.hidden=true;$('#stack').classList.remove('dim','gone')})});
  Object.assign(S,{who:null,boro:null,dist:null,type:null,sub:null,freq:1,time:null,plan:'term',sms:true});S.acc.clear();
@@ -531,8 +531,8 @@ function restart(){lock=0;if(UI.sheet){UI.sheet=null;scrim.classList.remove('on'
 document.querySelectorAll('[data-restart]').forEach(b=>b.onclick=restart);
 $('#restart').onclick=restart;
 
-function caption(){const sh=UI.sheet;const m={who:UI.who==='tiles'?'P01 · Who':'P02 · Who: Senior',where:sh?'P04 · Where: Manhattan list':UI.where==='picked'?'P05 · Where: picked':'P03 · Where: borough',what:sh?'P07 · What: Social list':UI.what==='picked'?'P08 · What: picked':'P06 · What: type',when:'P09 · When',agenda:'P10 · Agenda',detail:'P11 · Event detail',booking:'P12 · Guest booking',confirm:'P13 · Confirmation'};
- let t=m[cur];if(cur==='who'&&S.who!=null&&UI.who==='picked')t='P02 · Who: '+WHO[S.who].n;$('#frame').textContent=t}
+function caption(){const sh=UI.sheet;const m={who:UI.who==='tray'?'P02 · Who: '+WHO[S.who].n:'P01 · Who',where:sh?'P04 · Where: Manhattan list':UI.where==='picked'?'P05 · Where: picked':'P03 · Where: borough',what:sh?'P07 · What: Social list':UI.what==='picked'?'P08 · What: picked':'P06 · What: type',when:'P09 · When',agenda:'P10 · Agenda',detail:'P11 · Event detail',booking:'P12 · Guest booking',confirm:'P13 · Confirmation'};
+ let t=m[cur];$('#frame').textContent=t}
 updateProg();caption();
 }
 </script>
