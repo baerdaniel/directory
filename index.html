@@ -24,7 +24,11 @@ p,h1,h2,h3{margin:0}
 .cap button{background:none;border:1.5px solid currentColor;color:inherit;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;min-height:36px}
 .cap button:focus-visible{outline-color:currentColor}
 body.m{display:block;height:100vh;height:100dvh}
-.m .cap,.m .browser,.m .status,.m .island{display:none}
+.m .cap,.m .stories,.m .browser,.m .status,.m .island{display:none}
+.stories{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:14px;font-weight:500;max-width:560px}
+.stories span{margin-right:4px;opacity:.6}
+.stories button{background:none;border:1.5px solid currentColor;color:inherit;border-radius:999px;padding:6px 12px;font-weight:600;font-size:13px;min-height:34px;opacity:.6}
+.stories button.on{opacity:1;background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .m #wrap{position:fixed;inset:0;overflow:hidden;width:auto!important;height:auto!important}
 .m #phone{border-radius:0;box-shadow:none}
 .m .bottom{bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -395,7 +399,8 @@ button.card{box-shadow:0 0 0 0 rgba(25,26,23,0);animation:hint 2.4s 1.4s ease-in
   <nav class="browser"><button id="bback" aria-label="Back">‹</button><span class="url">gather.com</span><button aria-label="Tabs">⧉</button></nav>
 </div>
 </div>
-<div class="cap"><span>Directory · story 2b</span><b id="frame">P01 · Who</b><button id="restart">Restart</button></div>
+<div class="cap"><span>Gather prototype</span><b id="frame">P01 · Who</b><button id="restart">Restart</button></div>
+<div class="stories" role="group" aria-label="Stories"><span>Stories</span><button data-st="2b" class="on">2b Find a session</button><button data-st="6">6 Food pantry</button><button data-st="7">7 Kew Gardens</button><button data-st="8">8 Advance sign-up</button></div>
 
 <script>
 {
@@ -405,7 +410,7 @@ const phone=$('#phone'),wrap=$('#wrap');
 let sc=1;
 function fit(){const m=innerWidth<=500;document.body.classList.toggle('m',m);
  if(m){sc=innerWidth/402;const H=innerHeight/sc+46;phone.style.height=H+'px';phone.style.top=(-46*sc)+'px';phone.style.transform=`scale(${sc})`;phone.classList.toggle('short',H<830);phone.style.setProperty('--ph',H+'px');return}
- phone.style.height='';phone.style.top='';phone.classList.remove('short');sc=Math.min((innerWidth-32)/402,(innerHeight-84)/874,1.15);phone.style.transform=`scale(${sc})`;wrap.style.width=402*sc+'px';wrap.style.height=874*sc+'px'}
+ phone.style.height='';phone.style.top='';phone.classList.remove('short');sc=Math.min((innerWidth-32)/402,(innerHeight-130)/874,1.15);phone.style.transform=`scale(${sc})`;wrap.style.width=402*sc+'px';wrap.style.height=874*sc+'px'}
 addEventListener('resize',fit);fit();
 
 function spring(k,d){let x=0,v=0,t=0,n=0;const dt=1/240,o=['0'];while(t<3){const a=-k*(x-1)-d*v;v+=a*dt;x+=v*dt;t+=dt;n++;if(n%4===0)o.push(x.toFixed(4));if(Math.abs(x-1)<.001&&Math.abs(v)<.01)break}o.push('1');return{e:`linear(${o.join(',')})`,ms:Math.round(t*1000)}}
@@ -503,7 +508,8 @@ const segs=[...document.querySelectorAll('.seg')],lab=i=>segs[i].querySelector('
 /* progress */
 function info(){const w=S.who!=null?WHO[S.who]:null,b=S.boro!=null?BORO[S.boro]:null,d=b&&b.list&&S.dist!=null?b.list[S.dist]:null,t=S.type!=null?TYPES[S.type]:null,u=t&&t.list&&S.sub!=null?t.list[S.sub]:null;
 return[{c:w&&(w.bar||w.c),l:w?w.n:'Who?',ok:!!w},{c:b&&b.c,l:d?d.s:(b&&!b.list?(b.s||b.n):'Where?'),ok:!!b&&(!b.list||!!d)},{c:t&&t.c,l:u?`${t.n} › ${u.n}`:(t&&!t.list?(t.s||t.n):'What?'),ok:!!t&&(!t.list||!!u)}]}
-function updateProg(){const f=info(),ci=f.findIndex(x=>!x.ok);f.forEach((x,i)=>{const s=segs[i];if(x.c)s.style.setProperty('--c',x.c);s.classList.toggle('done',!!x.c);s.classList.toggle('cur',i===ci);lab(i).textContent=x.l})}
+function nextLabels(){const b=$('[data-next=what]');if(b)b.textContent=S.type==null?'View all':'Next'}
+function updateProg(){nextLabels();const f=info(),ci=f.findIndex(x=>!x.ok);f.forEach((x,i)=>{const s=segs[i];if(x.c)s.style.setProperty('--c',x.c);s.classList.toggle('done',!!x.c);s.classList.toggle('cur',i===ci);lab(i).textContent=x.l})}
 segs.forEach((s,i)=>s.onclick=()=>{const f=info(),ci=f.findIndex(x=>!x.ok);if(ci!==-1&&i>ci){shake(s);return}go(STEPS[i])});
 
 /* who */
@@ -561,6 +567,7 @@ $('#times').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b
 document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{const n=b.dataset.next;
  if(n==='who'){if(S.who==null){shake(tilesEl);return}openTray();return}
  if(n==='when'){if(!results().length){shake(b);return}go('agenda');return}
+ if(n==='what'&&S.type==null){S.boro=null;S.dist=null;S.freq=0;S.times.clear();psMode('where','list');renderWhen();updateProg();go('agenda');return}
  const c=PS[n],f=info()[c.seg];if(f.ok){go(c.next);return}
  if(S[c.k1]!=null&&c.items[S[c.k1]].list){openSheet(n);return}shake(V(n).querySelector('.opts'))});
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go(b.dataset.back));
@@ -788,9 +795,9 @@ const ELIG=[
 
 /* screen changes */
 function slide(f,t,dir){t.hidden=false;A(t,[{transform:`translateX(${dir*402}px)`},{transform:'none'}],{duration:540,easing:EO});out(f,[{transform:'none',opacity:1},{transform:`translateX(${-dir*130}px)`,opacity:0}],{duration:540,easing:EO},()=>{f.hidden=true})}
-function toAgenda(){AG.tab='list';AG.mode='wd';AG.ev=null;[...document.querySelectorAll('#tabs button')].forEach(b=>b.classList.toggle('on',b.dataset.t==='list'));$('#thi').style.transform='';$('#alist').hidden=false;$('#amonth').hidden=true;
+function toAgenda(fv='when'){AG.tab='list';AG.mode='wd';AG.ev=null;[...document.querySelectorAll('#tabs button')].forEach(b=>b.classList.toggle('on',b.dataset.t==='list'));$('#thi').style.transform='';$('#alist').hidden=false;$('#amonth').hidden=true;
  renderAgenda();const a=V('agenda');a.hidden=false;$('#asheet').scrollTop=0;
- out(V('when'),[{opacity:1},{opacity:0,transform:'translateY(-14px)'}],{duration:220},()=>{V('when').hidden=true});
+ out(V(fv),[{opacity:1},{opacity:0,transform:'translateY(-14px)'}],{duration:220},()=>{V(fv).hidden=true});
  [...$('#pills').children].forEach((p,j)=>A(p,[{opacity:0,transform:'translateY(14px) scale(.8)'},{opacity:1,transform:'none'}],{duration:SP.ms,easing:SP.e,delay:40+j*45}));
  A($('#tabs'),[{opacity:0,transform:'translateY(60px)'},{opacity:1,transform:'none'}],{duration:SP.ms,easing:SP.e,delay:110});
  A($('#asheet'),[{transform:'translateY(520px)'},{transform:'none'}],{duration:SP.ms,easing:SP.e,delay:90});
@@ -812,7 +819,7 @@ function go(to){if(to===cur||busy())return;const from=cur,dir=ORDER.indexOf(to)>
  const h=hist.indexOf(to);if(h>=0)hist=hist.slice(0,h+1);else hist.push(to);
  if(UI.sheet)closeSheet();if(from==='who'&&UI.who==='tray')closeTray();cur=to;phone.dataset.s=to;updateProg();setHash(to);if(to==='when')renderCount();
  if(STEPS.includes(from)&&STEPS.includes(to)){slide(V(from),V(to),dir);hold(540)}
- else if(from==='when'&&to==='agenda')toAgenda();
+ else if(STEPS.includes(from)&&to==='agenda')toAgenda(from);
  else if(from==='agenda'&&STEPS.includes(to)){slide(V('agenda'),V(to),-1);hold(540)}
  else if(from==='agenda'&&to==='detail')toDetail();
  else if(from==='detail'&&to==='agenda')fromDetail();
@@ -833,7 +840,8 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(GS.open)clo
  if(ORDER.indexOf(h)>ORDER.indexOf(cur)+1&&!hist.includes(h)){setHash(cur);return}
  go(h)});
 const H0=location.hash.slice(1);try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
-if(PLACES[H0])setTimeout(()=>{lock=0;openPage('place',H0,{replace:true})},RM?0:250);
+const STL={pantry:'6','hillside-pantry':'6','kew-gardens':'7',signup:'8'};
+if(STL[H0])setTimeout(()=>startStory(STL[H0],true),RM?0:250);else if(PLACES[H0])setTimeout(()=>{lock=0;openPage('place',H0,{replace:true})},RM?0:250);
 addEventListener('keydown',e=>{if(e.key==='Escape')back()});
 
 function restart(){lock=0;closeGs();while(PG.length)PG.pop().el.remove();ACCT=null;meBtn.hidden=true;Object.assign(MY,{book:[],wait:[],prog:new Set(),places:new Set(),topics:new Set(),acts:new Set(),intake:null});if(UI.who==='tray'){tray.hidden=true;scrim.classList.remove('on')}if(UI.sheet){UI.sheet=null;scrim.classList.remove('on');sheet.hidden=true}
@@ -847,7 +855,16 @@ function restart(){lock=0;closeGs();while(PG.length)PG.pop().el.remove();ACCT=nu
  [...tilesEl.children].forEach((t,j)=>A(t,[{opacity:0,transform:'translateY(28px) scale(.94)'},{opacity:1,transform:'none'}],{duration:SP.ms,easing:SP.e,delay:(wasOn?0:240)+j*50}));caption()}
 document.querySelectorAll('[data-restart]').forEach(b=>b.onclick=restart);
 $('#cfacct').onclick=()=>{if(busy())return;if(ACCT){openPage('me');return}requireAcct(()=>{closeGs();renderConfirm()},'Keep this booking and book again without filling the form.')};
-$('#restart').onclick=restart;
+let STORY='2b';const stBtns=[...document.querySelectorAll('.stories button')];
+function markStory(k){STORY=k;stBtns.forEach(b=>b.classList.toggle('on',b.dataset.st===k))}
+function story8(){Object.assign(S,{who:4,boro:3,dist:BORO[3].list.findIndex(x=>x.n==='Kew Gardens'),type:1,sub:0});updateProg();psMode('where','picked');psMode('what','picked');renderWhen();
+ ['who','where','what','when','agenda'].forEach(n=>V(n).hidden=true);AG.tab='list';AG.mode='wd';renderAgenda();AG.ev=EVI.kg4;CARD=null;renderDetail(AG.ev);
+ const d=V('detail');d.hidden=false;d.style.opacity='';hist=['who','where','what','when','agenda','detail'];cur='detail';phone.dataset.s='detail';updateProg();repl=true;setHash('detail');sizeCard();
+ A($('#ecard'),[{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],{duration:SP.ms,easing:SP.e});caption()}
+function startStory(k,initial){markStory(k);if(!initial)restart();lock=0;const t=initial?0:(RM?0:360);
+ setTimeout(()=>{lock=0;if(k==='6')openPage('place','hillside-pantry',{replace:true});else if(k==='7')openPage('place','kew-gardens',{replace:true});else if(k==='8')story8()},t)}
+stBtns.forEach(b=>b.onclick=()=>startStory(b.dataset.st));
+$('#restart').onclick=()=>{markStory('2b');restart()};
 
 function caption(){phone.classList.toggle('pg',PG.length>0);if(GS.open&&GS.label){$('#frame').textContent=GS.label;return}if(PG.length){const p=PG[PG.length-1];$('#frame').textContent=p.kind==='place'?'G1 · Place: '+PLACES[p.arg].n:p.kind==='intake'?`G3 · Intake ${p.arg.step+1}/4`:p.kind==='elig'?'G4 · You may also qualify':'G7 · My Gather';return}const sh=UI.sheet;const m={who:UI.who==='tray'?'P02 · Who: '+WHO[S.who].n:'P01 · Who',where:sh?`P04 · Where: ${BORO[S.boro].n} list`:UI.where==='picked'?'P05 · Where: picked':'P03 · Where: borough',what:sh?'P07 · What: Social list':UI.what==='picked'?'P08 · What: picked':'P06 · What: type',when:'P09 · When',agenda:AG.tab==='cal'?(AG.mode==='we'?'P10c · Agenda: month, weekends':'P10b · Agenda: month, weekdays'):'P10 · Agenda: list',detail:'P11 · Event detail',booking:'P12 · Booking',confirm:'P13 · Confirmation'};
  let t=m[cur];$('#frame').textContent=t}
