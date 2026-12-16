@@ -422,7 +422,13 @@ function matches(e,skip){const w=S.who;
  return true}
 function hoodCount(b,h){const n=EV.filter(e=>e.d>=TODAY&&e.v.boro===b&&e.v.hood===h&&matchWho(e)).length;return n?n+(n===1?' session':' sessions'):'none yet'}
 function matchWho(e){const w=S.who;return !(w===0&&!e.kids)&&!(w!=null&&w!==0&&w!==3&&e.kids)}
-const results=()=>EV.filter(e=>e.d>=TODAY&&matches(e));
+function phEv(){const b=BORO[S.boro],d=b&&b.list&&S.dist!=null?b.list[S.dist]:null,t=TYPES[S.type],u=t&&t.list&&S.sub!=null?t.list[S.sub]:null,ti=[...S.times].sort()[0];
+ const tm=[['10:00','11:00'],['14:00','15:00'],['18:00','19:00']][ti==null?0:ti],place=d?d.n:b?b.n:'New York';
+ const sum=[t?(u&&u.t?`${t.s||t.n} › ${u.n}`:t.n):'Any activity',place,S.times.size?[...S.times].sort().map(i=>TIMES[i].n.toLowerCase()).join(' and '):null].filter(Boolean).join(' · ');
+ const e={id:'ph',ph:1,kids:S.who===0?1:0,ti:S.type==null?-1:S.type,top:u&&u.t?u.n:'',title:'Placeholder',d:'2026-12-18',st:tm[0],en:tm[1],c:'#c9c9c2',
+  v:{n:sum,boro:b?b.n:'',hood:place,addr:'Address to come'},tags:['Placeholder'],how:S.freq===1?'One-off':'Weekly',fl:'WHB',rec:S.freq===1?0:1,cap:0,
+  desc:'Placeholder session. Nothing in the data matches these picks yet, so this stands in to keep the prototype running all the way to booking.'};EVI.ph=e;return e}
+const results=()=>{const r=EV.filter(e=>e.d>=TODAY&&matches(e));return r.length?r:[phEv()]};
 const S={who:null,acc:new Set(),boro:null,dist:null,type:null,sub:null,freq:0,times:new Set(),plan:'term',sms:true};
 const UI={who:'tiles',where:'list',what:'list',sheet:null};
 const ORDER=['who','where','what','when','agenda','detail','booking','confirm'],STEPS=['who','where','what','when'];
@@ -527,7 +533,7 @@ function monthHTML(y,m,n,by){const lead=(new Date(y,m,1).getDay()+6)%7,dim=new D
  return `<div class="mo"><span class="mlab">${MONL[m]} ${y}</span><div class="grid" style="grid-template-columns:repeat(${n},1fr)">${cells.join('')}</div></div>`}
 function renderMonth(anim){const n=AG.mode==='wd'?5:7,names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].slice(0,n);
  $('.wdh').style.gridTemplateColumns=`repeat(${n},1fr)`;$('.wdh').innerHTML=names.map(x=>`<span>${x}</span>`).join('');
- const by={};EV.filter(e=>matches(e)).forEach(e=>(by[e.d]=by[e.d]||[]).push(e));
+ const by={};results().filter(e=>e.ph).concat(EV.filter(e=>matches(e))).forEach(e=>(by[e.d]=by[e.d]||[]).push(e));
  [...$('#amonth').querySelectorAll('.mo')].forEach(x=>x.remove());$('#amonth').insertAdjacentHTML('beforeend',monthHTML(2026,11,n,by)+monthHTML(2027,0,n,by));
  if(anim){[...$('#amonth').querySelectorAll('.dc')].slice(0,40).forEach((c,j)=>A(c,[{opacity:0,transform:'scale(.85)'},{opacity:1,transform:'none'}],{duration:SP.ms,easing:SP.e,delay:(j%n)*35+Math.floor(j/n)*25}));A($('.wdh'),[{opacity:0},{opacity:1}],{duration:300})}}
 $('#amonth').onclick=e=>{const c=e.target.closest('.dc');if(!c||c.classList.contains('ph')||busy())return;const d=c.dataset.d;
@@ -547,9 +553,9 @@ function renderAgenda(){renderPills();renderList()}
 /* detail + booking */
 const fdate=e=>{const x=pd(e.d);return `${DOW[x.getDay()].slice(0,3)} ${x.getDate()} ${MON[x.getMonth()]}`};
 const when=e=>{const[a,b]=tstr(e);return `${fdate(e)} · ${a}${b?' – '+b:''}`};
-function renderDetail(e){const ec=$('#ecard');ec.style.background=e.pc||ecol(e);$('#etitle').textContent=e.title;$('#esub').textContent=e.kids?'Queens Library · Astoria':`${e.v.n} · ${e.v.hood}`;
+function renderDetail(e){const ec=$('#ecard');ec.style.background=e.pc||ecol(e);$('#etitle').textContent=e.title;$('#esub').textContent=e.ph?e.v.n:e.kids&&!e.ph?'Queens Library · Astoria':`${e.v.n} · ${e.v.hood}`;
  $('#etags').innerHTML=etags(e).map(t=>`<span>${t}</span>`).join('');
- $('#emedia').innerHTML=e.photos?`<img src="${PH[0]}" alt="A volunteer helps a boy with a model on a classroom table"><img src="${PH[1]}" alt="Three smiling children in a classroom">`:`<div class="tblock"><small>${e.top.split(';').map(x=>x.trim()).filter(Boolean).join(' · ')||'Older Adult Center'}</small><b>${(TYPES[e.ti]||{n:'Activity'}).n}</b></div>`;
+ $('#emedia').innerHTML=e.photos?`<img src="${PH[0]}" alt="A volunteer helps a boy with a model on a classroom table"><img src="${PH[1]}" alt="Three smiling children in a classroom">`:`<div class="tblock"><small>${e.top.split(';').map(x=>x.trim()).filter(Boolean).join(' · ')||(e.ph?'Placeholder':e.kids?'Example':'Older Adult Center')}</small><b>${(TYPES[e.ti]||{n:'Activity'}).n}</b></div>`;
  $('#ewhen').textContent=when(e);$('#ewhere').textContent=e.v.addr||e.v.n;$('#ehow').textContent=e.how||'—';$('#edesc').textContent=e.desc;
  $('#bookbtn').textContent=e.kids?'Book for Maya':e.cap?'Book a place':'Save me a spot'}
 $('#bookbtn').onclick=()=>go('booking');
@@ -564,7 +570,7 @@ $('#sms').onclick=()=>{S.sms=!S.sms;renderBook()};$('#eml').onclick=()=>{BK.eml=
 const going=()=>people(AG.ev).filter(([k])=>BK.on[k]!==false).map(p=>p[1]);
 $('#pay').onclick=()=>{if(busy())return;if(!going().length){shake($('#pay'));return}const p=$('#pay');p.innerHTML='<i></i><i></i><i></i>';hold(RM?0:900);setTimeout(()=>{lock=0;go('confirm')},RM?0:900)};
 function renderConfirm(){const e=AG.ev,x=pd(e.d),[a,b]=tstr(e);$('#cft').textContent=`You’re booked for ${DOW[x.getDay()]}`;$('#cfwho').textContent=going().join(' · ');
- $('#cfn').textContent=e.title;$('#cfp').style.background=ecol(e);$('#cfv').textContent=e.kids?'Queens Library, Astoria · Room 2B · enter on 30th Ave':`${e.v.n} · ${e.v.addr}`;
+ $('#cfn').textContent=e.title;$('#cfp').style.background=ecol(e);$('#cfv').textContent=e.kids&&!e.ph?'Queens Library, Astoria · Room 2B · enter on 30th Ave':`${e.v.n} · ${e.v.addr}`;
  const how=[S.sms&&'text (718) •••• 0142',BK.eml&&'email you'].filter(Boolean);
  $('#cfs').textContent=`${fdate(e)}, ${a}${b?' – '+b:''}.`+(how.length?` We’ll ${how.join(' and ')} the morning of the session.`:'');
  document.querySelector('.save p').textContent=`Create an account to manage this booking, get changes by SMS and book for ${e.kids?'Maya':'Ruth'} again without filling the form.`}
