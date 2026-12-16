@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Directory story 2b prototype</title>
-<meta name="claude:search" content="A clickable phone prototype of Ledger Directory, a no-typing way to find community sessions. Tap through who it is for, where, what and when, see an agenda of matching sessions, open one and book a place as a guest. Dark phone screens with bold coloured tiles, bottom sheets and animated transitions, like an app click-through prototype.">
+<meta name="claude:search" content="A clickable phone prototype of Gather, a no-typing way to find community sessions. Tap through who it is for, where, what and when, see an agenda of matching sessions, open one and book a place as a guest. Dark phone screens with bold coloured tiles, bottom sheets and animated transitions, like an app click-through prototype.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&display=swap" rel="stylesheet">
@@ -245,13 +245,68 @@ button.card{box-shadow:0 0 0 0 rgba(25,26,23,0);animation:hint 2.4s 1.4s ease-in
 .url{flex:1;font-size:16px;font-weight:500;letter-spacing:.16px}
 .ghost{position:absolute;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+.av{width:44px;height:44px;flex:none;border-radius:22px;border:0;background:#9de464;color:#191a17;font-size:17px;font-weight:600;margin-right:8px;display:grid;place-items:center}
+#pages{position:absolute;inset:0;z-index:18;pointer-events:none}
+#phone.pg #prog{opacity:0;pointer-events:none}
+.page{position:absolute;inset:0;background:#191a17;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;padding:124px 0 120px;pointer-events:auto;color:#e9e9e3;display:flex;flex-direction:column;gap:24px}
+.page::-webkit-scrollbar{display:none}
+.m .page{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.ph{margin:0 20px;border-radius:36px;padding:24px 20px 20px;color:#191a17;display:flex;flex-direction:column;gap:10px;flex:none}
+.ph h2{font-size:30px;font-weight:600;line-height:1}
+.ph .sub{font-size:15px;font-weight:500;letter-spacing:.15px;line-height:1.25}
+.ph .url{font-size:12px;font-weight:600;letter-spacing:.24px;opacity:.55}
+.ph .erows{margin-top:6px}
+.ph .row2{display:flex;gap:8px;margin-top:6px}
+.ph .row2 button{flex:1}
+.sec{margin:0 20px;display:flex;flex-direction:column;gap:8px;flex:none}
+.sec h3{font-size:12px;font-weight:600;letter-spacing:.24px;line-height:1.2;color:#aaa6a6;text-transform:uppercase}
+.sec p.note2{font-size:14px;font-weight:500;line-height:1.3;color:#aaa6a6}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:0;border-radius:19px;padding:10px 16px;background:#3a3b37;color:#e9e9e3;font:inherit;font-size:15px;font-weight:500;line-height:1.25}
+.chip.on{background:#e9e9e3;color:#191a17}.chip.on::before{content:'✓ '}
+.lt{background:#e9e9e3;color:#191a17;border:0;border-radius:14px;min-height:49px;padding:12px 18px;font:inherit;font-size:17px;font-weight:600;line-height:1.25;width:100%}
+.lt.ghost{background:rgba(25,26,23,.12)}
+.ph .lt{background:#191a17;color:#fff}.ph .lt.ghost{background:rgba(25,26,23,.12);color:#191a17}
+.banner{background:#2c2d29;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;font-size:15px;font-weight:500;line-height:1.3}
+.banner b{font-size:20px;font-weight:600;line-height:1.1}
+.mini{display:flex;flex-direction:column;gap:2px;background:#2c2d29;border-radius:14px;padding:12px 14px;border:0;color:#e9e9e3;text-align:left;font:inherit;width:100%}
+.mini b{font-size:16px;font-weight:600;line-height:1.25}.mini small{font-size:12px;font-weight:600;letter-spacing:.24px;color:#aaa6a6}
+.mini.c{color:#191a17}.mini.c small{color:rgba(25,26,23,.6)}
+.elig{background:#fff;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px;color:#191a17;flex:none}
+.elig b{font-size:20px;font-weight:600;line-height:1.1}.elig p{font-size:15px;font-weight:500;line-height:1.3;color:rgba(25,26,23,.7)}
+.elig .why{font-size:12px;font-weight:600;letter-spacing:.24px;text-transform:uppercase;color:#60905f}
+.elig button{align-self:flex-start;margin-top:4px;border:0;border-radius:12px;padding:8px 14px;background:#191a17;color:#fff;font:inherit;font-size:15px;font-weight:600}
+.iq{margin:0 20px;font-size:36px;font-weight:600;line-height:1.05;letter-spacing:-.5px;color:#e9e9e3}
+.ihint{margin:-12px 20px 0;font-size:15px;font-weight:500;color:#aaa6a6}
+.idots{display:flex;gap:6px;margin:0 20px}.idots i{flex:1;height:5px;border-radius:3px;background:#3a3b37;transition:background .3s}.idots i.on{background:#e9e9e3}
+.iopts{margin:0 20px;display:flex;flex-direction:column;gap:6px}
+.iopts .opt{width:100%;text-align:left;color:#191a17}
+.iopts.multi .opt:not(.sel){opacity:.45}
+#gscrim{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:55;opacity:0;pointer-events:none;transition:opacity .3s}
+#gscrim.on{opacity:1;pointer-events:auto}
+#gs{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - 130px);z-index:58;background:#e9e9e3;border-radius:36px 36px 0 0;padding:12px 22px 110px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;color:#191a17;box-shadow:0 -12px 40px rgba(0,0,0,.3)}
+.m #gs{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+#gs::-webkit-scrollbar{display:none}
+#gs h2{font-size:24px;font-weight:600;line-height:1.1}
+#gs .gp{font-size:15px;font-weight:500;line-height:1.3;color:rgba(25,26,23,.7)}
+#gs .etags span{background:rgba(25,26,23,.12);color:#191a17}
+.slots{display:flex;flex-wrap:wrap;gap:6px}
+.slot{border:0;background:#fff;border-radius:12px;padding:10px 14px;font:inherit;font-size:15px;font-weight:600;line-height:1.2;color:#191a17}
+.slot.on{background:#191a17;color:#fff}
+.slot.gone{opacity:.35;text-decoration:line-through;pointer-events:none}
+.tk{width:64px;height:64px;border-radius:32px;background:#9de464;display:grid;place-items:center;flex:none}
+.tk svg{width:26px;height:26px}
+.cap2{font-size:12px;font-weight:600;letter-spacing:.24px;line-height:1.2;text-transform:uppercase;color:#60905f}
+.fol{border:0;border-radius:10px;padding:5px 10px;background:#191a17;color:#fff;font:inherit;font-size:12px;font-weight:600;letter-spacing:.24px;line-height:1.2}
+.fol.on{background:rgba(255,255,255,.6);color:#191a17}
+.esub.lnk{background:none;border:0;padding:0;font:inherit;font-size:15px;font-weight:500;letter-spacing:.15px;text-align:left;color:#191a17;text-decoration:underline;text-decoration-color:rgba(25,26,23,.35);text-underline-offset:3px}
 </style>
 </head>
 <body>
 <div id="wrap">
 <div id="phone" data-s="who">
   <div class="status">9:41</div><div class="island"></div>
-  <div class="hrow"><p>Ledger Directory</p><span class="en">EN</span></div>
+  <div class="hrow"><p>Gather</p><button class="av tap" id="me" hidden aria-label="My Gather"></button><span class="en">EN</span></div>
   <div id="prog">
     <button class="seg" data-i="0"><span class="bar"><s></s></span><span class="lab">Who?</span></button>
     <button class="seg" data-i="1"><span class="bar"><s></s></span><span class="lab">Where?</span></button>
@@ -294,7 +349,7 @@ button.card{box-shadow:0 0 0 0 rgba(25,26,23,0);animation:hint 2.4s 1.4s ease-in
   <section class="view" id="v-detail" hidden>
     <div id="stack">
       <div id="ecard">
-        <div class="eh"><h3 id="etitle"></h3><p class="esub" id="esub"></p><div class="etags" id="etags"></div></div>
+        <div class="eh"><h3 id="etitle"></h3><button class="esub" id="esub"></button><div class="etags" id="etags"></div></div>
         <div class="photos" id="emedia"></div>
         <dl class="erows"><div><dt>When</dt><dd id="ewhen"></dd></div><div><dt>Where</dt><dd id="ewhere"></dd></div><div><dt>How often</dt><dd id="ehow"></dd></div></dl>
         <p class="edesc" id="edesc"></p>
@@ -303,6 +358,7 @@ button.card{box-shadow:0 0 0 0 rgba(25,26,23,0);animation:hint 2.4s 1.4s ease-in
     </div>
   </section>
 
+  <div id="pages"></div>
   <div id="scrim"></div>
   <div id="wtray" hidden><h2></h2><div class="wg"><p class="lbl">Any access needs? (optional)</p><div id="wl"></div></div><button class="next tap" id="wnext">Next</button></div>
   <div id="lsheet" hidden><h2></h2><div class="litems"></div></div>
@@ -330,12 +386,13 @@ button.card{box-shadow:0 0 0 0 rgba(25,26,23,0);animation:hint 2.4s 1.4s ease-in
       <p class="cl">Add to calendar</p>
       <div class="cal"><span>Google</span><span>Apple</span><span>.ics</span></div>
       <div class="save"><b>Save this for next time?</b><p>Create an account to manage this booking, get changes by SMS and book for Maya again without filling the form.</p></div>
-      <button class="dark tap" data-restart>Create an account</button>
+      <button class="dark tap" id="cfacct">Create an account</button>
       <button class="link nn" data-restart>Not now</button>
     </div>
   </div>
 
-  <nav class="browser"><button id="bback" aria-label="Back">‹</button><span class="url">ledger.com</span><button aria-label="Tabs">⧉</button></nav>
+  <div id="gscrim"></div><div id="gs" hidden></div>
+  <nav class="browser"><button id="bback" aria-label="Back">‹</button><span class="url">gather.com</span><button aria-label="Tabs">⧉</button></nav>
 </div>
 </div>
 <div class="cap"><span>Directory · story 2b</span><b id="frame">P01 · Who</b><button id="restart">Restart</button></div>
@@ -385,7 +442,7 @@ const WHO=[{n:'Child',s:'Ages 0–12',c:'#6750a4',w:100},{n:'Young adult',s:'Age
 const ACC=[['Wheelchair','wheelchair'],['Uses a walker','walker'],['Step-free only','step-free'],['Seating','seating'],['Hearing loop','hearing loop'],['Large print','large print']];
 const BORO=[{n:'Staten Island',s:'Staten Is.',c:'#6750a4'},{n:'Manhattan',c:'#ffaf00',list:[
  {n:'Financial District/Battery Park City',s:'FiDi'},{n:'Greenwich Village/SoHo',s:'Village'},{n:'Lower East Side/Chinatown',s:'LES'},{n:'Chelsea/Clinton',s:'Chelsea'},{n:'Midtown',s:'Midtown'},{n:'Stuyvesant Town/Turtle Bay',s:'Stuy Town'},{n:'Upper West Side',s:'UWS'},{n:'Upper East Side',s:'UES'},{n:'Morningside Heights/Hamilton Heights',s:'Morningside'},{n:'Washington Heights/Inwood',s:'Wash Hts'},{n:'East Harlem',s:'E Harlem'},{n:'Central Harlem',s:'Harlem'}]},
- {n:'Brooklyn',c:'#e95028',list:[{n:'Greenpoint'},{n:'Williamsburg'},{n:'Boerum Hill'},{n:'Coney Island'}]},{n:'Queens',c:'#73a672',list:[{n:'Astoria'},{n:'Corona'},{n:'Elmhurst'},{n:'Flushing'},{n:'Forest Hills'}]},{n:'Bronx',c:'#4e96bd'}];
+ {n:'Brooklyn',c:'#e95028',list:[{n:'Greenpoint'},{n:'Williamsburg'},{n:'Boerum Hill'},{n:'Coney Island'}]},{n:'Queens',c:'#73a672',list:[{n:'Astoria'},{n:'Corona'},{n:'Elmhurst'},{n:'Flushing'},{n:'Forest Hills'},{n:'Jamaica'},{n:'Kew Gardens'}]},{n:'Bronx',c:'#4e96bd'}];
 const TOP=[{n:'Anything',t:''},{n:'Arts & culture',t:'Arts'},{n:'Health & wellness',t:'Health'},{n:'Entertainment',t:'Entertainment'},{n:'Technology',t:'Technology'},{n:'Cooking & food',t:'Cooking'},{n:'Social & community',t:'Social'}];
 const TYPES=[{n:'Physical activity',s:'Physical',c:'#e55055',k:'#e46468'},{n:'Class / workshop',s:'Class',c:'#7c5fd8',k:'#b6a9f7',list:TOP},{n:'Social gathering',s:'Social',c:'#52b56f',k:'#64e495',list:TOP},{n:'Support group',s:'Support',c:'#e68820',k:'#ffa851'},{n:'Talk / discussion',s:'Talk',c:'#ec5c9c',k:'#f29ac4'},{n:'Performance',c:'#f1bf12',k:'#f6d11a'}];
 const TIMES=[{n:'Mornings',c:'#e68820'},{n:'Afternoons',c:'#7c5fd8'},{n:'Evenings',c:'#52b56f'}];
@@ -404,7 +461,14 @@ const EX=[
  {id:'x2',kids:1,ti:2,top:'Arts',title:'Story & craft morning',d:'2026-12-20',st:'10:00',en:'12:00',c:'#e46468',v:{n:'Queens College School of Math',boro:'Queens',hood:'Astoria',addr:'Library corner, ground floor'},tags:['Free','Beginners welcome'],how:'Sundays, weekly',fl:'W',rec:1,desc:'A picture book read aloud, then a craft based on the story. Parents are welcome to stay.'},
  {id:'x3',kids:1,ti:1,top:'Arts',title:'Young potters: clay term',d:'2026-12-21',st:'13:30',en:'15:00',c:'#64e495',v:{n:'Astoria Community Hub',boro:'Queens',hood:'Astoria',addr:'Art room'},tags:['Free','Beginners welcome'],how:'Mondays, weekly',fl:'W',rec:1,desc:'A ten-week clay course for children aged 6 to 12. Each week ends with something to take home.'},
  {id:'x4',kids:1,ti:2,top:'Entertainment',title:'Chess for kids',d:'2026-12-21',st:'15:30',en:'16:30',c:'#ffa851',v:EXV('Room 3'),tags:['Free','Drop-in'],how:'Mondays, weekly',fl:'W',rec:1,desc:'Learn the moves and play friendly games. Boards and clocks provided.'},
- {id:'x5',kids:1,ti:5,top:'Entertainment',title:'Family music circle',d:'2026-12-21',st:'17:00',en:'17:45',c:'#4ca4d7',v:{n:'Astoria Community Hub',boro:'Queens',hood:'Astoria',addr:'Hall'},tags:['Free','Drop-in'],how:'Mondays, weekly',fl:'W',rec:1,desc:'Songs, rhythm and simple instruments for children and their grown-ups.'}];
+ {id:'x5',kids:1,ti:5,top:'Entertainment',title:'Family music circle',d:'2026-12-21',st:'17:00',en:'17:45',c:'#4ca4d7',v:{n:'Astoria Community Hub',boro:'Queens',hood:'Astoria',addr:'Hall'},tags:['Free','Drop-in'],how:'Mondays, weekly',fl:'W',rec:1,desc:'Songs, rhythm and simple instruments for children and their grown-ups.'},
+ {id:'kg1',ex:1,pl:'kew-gardens',ti:0,top:'Health & Wellness; Social & Community',title:'Table tennis drop-in',d:'2026-12-22',st:'14:00',en:'16:00',v:{n:'Kew Gardens Community Center',boro:'Queens',hood:'Kew Gardens',addr:'80-02 Kew Gardens Road, Suite 2'},tags:['Drop-in','Paddles to borrow'],how:'Tuesdays and Thursdays',fl:'W',rec:1,desc:'Two tables, all levels. Bring a friend or find a partner when you get here.'},
+ {id:'kg2',ex:1,pl:'kew-gardens',ti:0,top:'Health & Wellness; Social & Community',title:'Table tennis drop-in',d:'2026-12-24',st:'14:00',en:'16:00',v:{n:'Kew Gardens Community Center',boro:'Queens',hood:'Kew Gardens',addr:'80-02 Kew Gardens Road, Suite 2'},tags:['Drop-in','Paddles to borrow'],how:'Tuesdays and Thursdays',fl:'W',rec:1,desc:'Two tables, all levels. Bring a friend or find a partner when you get here.'},
+ {id:'kg3',ex:1,pl:'kew-gardens',ti:0,top:'Health & Wellness',title:'Chair yoga',d:'2026-12-23',st:'10:00',en:'11:00',v:{n:'Kew Gardens Community Center',boro:'Queens',hood:'Kew Gardens',addr:'80-02 Kew Gardens Road, Suite 2 · Studio'},tags:['Sign-up needed','Full'],how:'Wednesdays, weekly',fl:'W',rec:1,signup:1,full:1,cap:12,desc:'Gentle stretches done seated or standing next to a chair. Places are limited to 12.'},
+ {id:'kg4',ex:1,pl:'kew-gardens',ti:1,top:'Arts & Culture',title:'Watercolour for beginners',d:'2026-12-23',st:'11:00',en:'12:30',v:{n:'Kew Gardens Community Center',boro:'Queens',hood:'Kew Gardens',addr:'80-02 Kew Gardens Road, Suite 2 · Room 2B'},tags:['Sign-up needed','3 places left'],how:'Wednesdays, 10-week term',fl:'W',rec:1,signup:1,left:3,cap:10,desc:'Learn washes, colour mixing and simple landscapes. Paper and paints provided. Sign up in advance so the tutor can plan materials.'},
+ {id:'pa1',ex:1,pl:'hillside-pantry',ti:2,top:'Cooking / Food; Social & Community',title:'Free hot meal',d:'2026-12-18',st:'12:00',en:'13:30',v:{n:'Hillside Community Food Pantry',boro:'Queens',hood:'Jamaica',addr:'164th Street, Jamaica'},tags:['Free','Drop-in','No ID needed'],how:'Wednesdays and Fridays',fl:'W',rec:1,desc:'A hot lunch served at the tables. Everyone is welcome.'},
+ {id:'pa2',ex:1,pl:'hillside-pantry',ti:2,top:'Cooking / Food',title:'Pantry pick-up',d:'2026-12-19',st:'10:00',en:'12:00',v:{n:'Hillside Community Food Pantry',boro:'Queens',hood:'Jamaica',addr:'164th Street, Jamaica'},tags:['Free','Drop-in'],how:'Saturdays',fl:'W',rec:1,desc:'Fresh and dry groceries to take home. Bring a bag if you can.'},
+ {id:'pa3',ex:1,pl:'hillside-pantry',ti:3,top:'Social & Community',title:'Benefits advice one-to-one',d:'2026-12-21',st:'10:00',en:'12:00',v:{n:'Hillside Community Food Pantry',boro:'Queens',hood:'Jamaica',addr:'164th Street, Jamaica · Back office'},tags:['Free','One-to-one'],how:'Mondays',fl:'W',rec:1,one:1,desc:'Half an hour with Ana, our benefits adviser. She can check what you qualify for and help with the forms.'}];
 const HOWD=x=>!x?'':x==='One-off'?'One-off':x.startsWith('Recurring')?'Repeats, next dates not listed':x.replace(/^Weekly, /,'Weekly · ').replace(/^Every other week, /,'Every other week · ');
 const REAL=DATA.s.map(([ai,d,st,en],i)=>{const a=DATA.a[ai],v=DATA.v[a[4]];return{id:'r'+i,kids:0,ti:a[1],top:a[2],title:a[0],d,st,en,v:{n:v[0],boro:v[4],hood:v[5],addr:[v[1],[v[2],v[3]].filter(Boolean).join(' ')].filter(Boolean).join(', ')},
  cap:a[6],fl:a[7],rec:a[8],fmt:a[9],how:HOWD(a[5]),desc:a[3]||'No description given by the centre.'}});
@@ -553,12 +617,12 @@ function renderAgenda(){renderPills();renderList()}
 /* detail + booking */
 const fdate=e=>{const x=pd(e.d);return `${DOW[x.getDay()].slice(0,3)} ${x.getDate()} ${MON[x.getMonth()]}`};
 const when=e=>{const[a,b]=tstr(e);return `${fdate(e)} · ${a}${b?' – '+b:''}`};
-function renderDetail(e){const ec=$('#ecard');ec.style.background=e.pc||ecol(e);$('#etitle').textContent=e.title;$('#esub').textContent=e.ph?e.v.n:e.kids&&!e.ph?'Queens Library · Astoria':`${e.v.n} · ${e.v.hood}`;
- $('#etags').innerHTML=etags(e).map(t=>`<span>${t}</span>`).join('');
+function renderDetail(e){const ec=$('#ecard');ec.style.background=e.pc||ecol(e);$('#etitle').textContent=e.title;const es=$('#esub');es.textContent=e.ph?e.v.n:e.kids?'Queens Library · Astoria':`${e.v.n} · ${e.v.hood}`;es.classList.toggle('lnk',!e.ph);es.onclick=e.ph?null:()=>{if(!busy())openPage('place',plOf(e))};
+ $('#etags').innerHTML=etags(e).map(t=>`<span>${t}</span>`).join('')+(e.ph?'':`<button class="fol${MY.acts.has(e.title)?' on':''}" id="efol">${MY.acts.has(e.title)?'Following':'+ Follow'}</button>`);const ef=$('#efol');if(ef)ef.onclick=()=>follow(MY.acts,e.title,ef,['+ Follow','Following']);
  $('#emedia').innerHTML=e.photos?`<img src="${PH[0]}" alt="A volunteer helps a boy with a model on a classroom table"><img src="${PH[1]}" alt="Three smiling children in a classroom">`:`<div class="tblock"><small>${e.top.split(';').map(x=>x.trim()).filter(Boolean).join(' · ')||(e.ph?'Placeholder':e.kids?'Example':'Older Adult Center')}</small><b>${(TYPES[e.ti]||{n:'Activity'}).n}</b></div>`;
  $('#ewhen').textContent=when(e);$('#ewhere').textContent=e.v.addr||e.v.n;$('#ehow').textContent=e.how||'—';$('#edesc').textContent=e.desc;
- $('#bookbtn').textContent=e.kids?'Book for Maya':e.cap?'Book a place':'Save me a spot'}
-$('#bookbtn').onclick=()=>go('booking');
+ $('#bookbtn').textContent=e.full?'Join waitlist':e.signup?'Sign up':e.one?'Book a one-to-one':e.kids?'Book for Maya':e.cap?'Book a place':'Save me a spot'}
+$('#bookbtn').onclick=()=>{if(busy())return;const e=AG.ev;if(e.full||e.one){openEvSheet(e);return}go('booking')};
 const BK={eml:true,app:false,on:{}};
 const people=e=>e.kids?[['maya','Maya, 7','Child place · Free'],['daniel','Daniel','Accompanying adult · Free']]:[['ruth','Ruth','Your place'+(e.cap?` · ${e.cap} places in total`:' · drop-in')]];
 function renderBook(){const e=AG.ev;$('#bkt').textContent='Book '+(e.short||e.title);$('#bks').textContent=when(e)+' · '+(e.room||e.v.n);
@@ -568,11 +632,12 @@ $('#ppl').onclick=ev=>{const p=ev.target.closest('.pp');if(!p)return;const k=p.d
 $('#addp').onclick=()=>shake($('#addp'));
 $('#sms').onclick=()=>{S.sms=!S.sms;renderBook()};$('#eml').onclick=()=>{BK.eml=!BK.eml;renderBook()};$('#appn').onclick=()=>{BK.app=!BK.app;renderBook()};
 const going=()=>people(AG.ev).filter(([k])=>BK.on[k]!==false).map(p=>p[1]);
-$('#pay').onclick=()=>{if(busy())return;if(!going().length){shake($('#pay'));return}const p=$('#pay');p.innerHTML='<i></i><i></i><i></i>';hold(RM?0:900);setTimeout(()=>{lock=0;go('confirm')},RM?0:900)};
+$('#pay').onclick=()=>{if(busy())return;if(!going().length){shake($('#pay'));return}if(AG.ev.signup&&!ACCT){requireAcct(()=>{closeGs();setTimeout(()=>$('#pay').click(),RM?0:340)},'This class needs sign-up in advance. Create an account or sign in to confirm your place.');return}const p=$('#pay');p.innerHTML='<i></i><i></i><i></i>';hold(RM?0:900);setTimeout(()=>{lock=0;go('confirm')},RM?0:900)};
 function renderConfirm(){const e=AG.ev,x=pd(e.d),[a,b]=tstr(e);$('#cft').textContent=`You’re booked for ${DOW[x.getDay()]}`;$('#cfwho').textContent=going().join(' · ');
  $('#cfn').textContent=e.title;$('#cfp').style.background=ecol(e);$('#cfv').textContent=e.kids&&!e.ph?'Queens Library, Astoria · Room 2B · enter on 30th Ave':`${e.v.n} · ${e.v.addr}`;
  const how=[S.sms&&'text (718) •••• 0142',BK.eml&&'email you'].filter(Boolean);
  $('#cfs').textContent=`${fdate(e)}, ${a}${b?' – '+b:''}.`+(how.length?` We’ll ${how.join(' and ')} the morning of the session.`:'');
+ MY.book.some(b=>b.e===e)||MY.book.push({e});const sv=document.querySelector('.save'),ca=$('#cfacct');sv.hidden=!!ACCT;ca.textContent=ACCT?'Open My Gather':'Create an account';
  document.querySelector('.save p').textContent=`Create an account to manage this booking, get changes by SMS and book for ${e.kids?'Maya':'Ruth'} again without filling the form.`}
 const bs=$('#bsheet');
 function openBook(){renderBook();$('#pay').textContent='Confirm booking';$('#bk').hidden=false;$('#cf').hidden=true;bs.className='';bs.style.transform='';bs.hidden=false;
@@ -592,6 +657,134 @@ hold(900)}
  g.onpointerdown=e=>{if(cur!=='booking')return;y0=e.clientY;dy=0;g.setPointerCapture(e.pointerId)};
  g.onpointermove=e=>{if(y0==null)return;dy=Math.max(0,(e.clientY-y0)/sc);bs.style.transform=`translateY(${76+dy}px)`};
  g.onpointerup=g.onpointercancel=()=>{if(y0==null)return;y0=null;if(dy>110){go('detail')}else{const from=bs.style.transform;bs.style.transform='';A(bs,[{transform:from},{transform:'translateY(76px)'}],{duration:SP.ms,easing:SP.e})}};}
+
+const VINFO={"bronx house weinberg neighborhood senior center": ["718-792-1800", "Mon–Fri 8:30 AM – 4:30 PM"], "ccns pete mcguinness older adult center": ["718-383-1940", "Mon–Fri 8 AM – 4 PM"], "jccgci haber house older adult center": ["718-372-5775", "Mon–Fri 8 AM – 4 PM"], "st nicks alliance cooper park social 2": ["718-227-3652", "Mon–Fri 9 AM – 4 PM"], "st nicks alliance swinging sixties oac 2": ["718-963-3793", "Mon–Fri 9 AM – 4 PM"], "times plaza center oac": ["718-694-0895", "Mon–Fri 9 AM – 5 PM"], "central harlem senior citizens’ centers, inc.": ["212-926-4871", "Mon–Fri 9 AM – 5 PM"], "central harlem st nick": ["646-678-4451", "Mon–Fri 9 AM – 5 PM"], "cothoa luncheon club": ["212-781-6580", "Mon–Fri 8 AM – 4 PM"], "grand st settlement grand coalition of older adults oac": ["646-201-4251", "Mon–Fri 9 AM – 5 PM"], "washington heights neighborhood senior center (star oac)": ["212-781-8331", "Mon–Fri 8 AM – 4 PM"], "florence e smith oac": ["718-899-0553", "Mon–Fri 8 AM – 4 PM"], "italian senior citizens center": ["718-335-7272", "Mon–Fri 9 AM – 4 PM"], "selfhelp - innovative oac": ["718-886-5777", "Mon–Sat 8:30 AM – 4:30 PM"], "selfhelp austin st": ["718-520-8197", "Mon–Fri 8:30 AM – 4:30 PM"], "selfhelp latimer": ["718-961-3660", "Mon–Fri 8:30 AM – 4:30 PM"]};
+/* ---------- Gather: places, account, intake, eligibility, waitlist, follows ---------- */
+const slug=n=>n.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const TK='<svg viewBox="0 0 26 26"><path d="M6 13.5l4.5 4.5L20 8.5" fill="none" stroke="#191a17" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PLACES={};
+DATA.v.forEach(v=>{const i=VINFO[v[0].toLowerCase()]||['',''];PLACES[slug(v[0])]={n:v[0],boro:v[4],hood:v[5],addr:[v[1],[v[2],v[3]].filter(Boolean).join(' ')].filter(Boolean).join(', '),phone:i[0],hours:i[1],about:'An Older Adult Center listed by NYC Aging. Activities, meals and advice for people aged 60 and over.'}});
+Object.assign(PLACES,{
+ 'kew-gardens':{n:'Kew Gardens Community Center',boro:'Queens',hood:'Kew Gardens',addr:'80-02 Kew Gardens Road, Suite 2, Kew Gardens 11415',phone:'(718) 555 0190',hours:'Mon–Sat 9 AM – 6 PM',about:'Table tennis, classes and advice for older adults and families. Register once to join any of our programmes.',ex:1},
+ 'hillside-pantry':{n:'Hillside Community Food Pantry',boro:'Queens',hood:'Jamaica',addr:'164th Street, Jamaica 11432',phone:'(718) 555 0133',hours:'Wed and Fri 11 AM – 2 PM, Sat 10 AM – 12 PM',about:'Free groceries and a hot meal. Everyone is welcome and no ID is needed. Ask us about benefits advice.',ex:1},
+ 'queens-library-astoria':{n:'Queens Library, Astoria',boro:'Queens',hood:'Astoria',addr:'14-01 Astoria Blvd, Astoria 11102',phone:'(718) 555 0161',hours:'Mon–Sat 10 AM – 6 PM',about:'Children’s clubs, classes and story times.',ex:1},
+ 'astoria-community-hub':{n:'Astoria Community Hub',boro:'Queens',hood:'Astoria',addr:'30th Avenue, Astoria 11102',phone:'(718) 555 0177',hours:'Mon–Sun 9 AM – 8 PM',about:'Arts, music and family activities.',ex:1},
+ 'queens-college-school-of-math':{n:'Queens College School of Math',boro:'Queens',hood:'Astoria',addr:'Astoria, Queens',phone:'(718) 555 0145',hours:'Sat–Mon 10 AM – 5 PM',about:'Weekend classes for children.',ex:1}});
+const BC=Object.fromEntries(BORO.map(b=>[b.n,b.c]));
+const plOf=e=>e.pl||slug(e.v.n);const placeEvents=sl=>EV.filter(e=>plOf(e)===sl&&e.d>=TODAY);
+let ACCT=null;const MY={book:[],wait:[],prog:new Set(),places:new Set(),topics:new Set(),acts:new Set(),intake:null};
+const meBtn=$('#me');
+function setAcct(name){ACCT={name};meBtn.textContent=name[0];meBtn.hidden=false;A(meBtn,[{transform:'scale(0)'},{transform:'none'}],{duration:SPB.ms,easing:SPB.e})}
+meBtn.onclick=()=>{if(busy())return;if(GS.open)closeGs();if(!(PG.length&&PG[PG.length-1].kind==='me'))openPage('me')};
+
+/* generic sheet */
+const gs=$('#gs'),gscrim=$('#gscrim');const GS={open:false,label:''};
+function showGs(html,label,bind){gs.innerHTML='<i class="handle"></i>'+html;GS.label=label;bind&&bind(gs);
+ if(!GS.open){GS.open=true;gs.hidden=false;gscrim.classList.add('on');A(gs,[{transform:'translateY(100%)'},{transform:'none'}],{duration:SPB.ms,easing:SPB.e});hold(420)}
+ else A(gs,[{opacity:.4},{opacity:1}],{duration:220});
+ stagger([...gs.children].slice(1),80,30,14);caption()}
+function closeGs(){if(!GS.open)return;GS.open=false;gscrim.classList.remove('on');out(gs,[{transform:'none'},{transform:'translateY(100%)'}],{duration:300,easing:EI},()=>{gs.hidden=true});caption()}
+gscrim.onclick=()=>{if(!busy())closeGs()};
+function done(title,text,after){showGs(`<div class="tk">${TK}</div><h2>${title}</h2><p class="gp">${text}</p><button class="dark tap" data-x="ok">Done</button>`,'G · Done',g=>{g.querySelector('[data-x=ok]').onclick=()=>{closeGs();after&&after()}});
+ A(gs.querySelector('.tk'),[{transform:'scale(0) rotate(-30deg)'},{transform:'none'}],{duration:SPB.ms,easing:SPB.e,delay:120})}
+function dots(btn){btn.innerHTML='<i></i><i></i><i></i>'}
+
+/* one account */
+function requireAcct(next,why){if(ACCT){next();return}const nm=(AG.ev&&AG.ev.kids)||S.who===0||S.who===3?'Daniel':'Ruth';
+ showGs(`<h2>Create your Gather account</h2><p class="gp">${why||'One account for every centre, pantry and class in NYC.'}</p>
+ <div class="fld"><span class="flab">First name</span><b>${nm}</b></div><div class="fld"><span class="flab">Mobile</span><b>(718) 555 0142</b></div>
+ <p class="gp" style="font-size:13px">We’ll text you a code to confirm. You can add people you book for later.</p>
+ <button class="dark tap" data-x="new">Create account</button><button class="link" data-x="in">I already have an account · Sign in</button>`,'G2 · Create account',g=>{
+  const go2=b=>{if(busy())return;dots(g.querySelector('[data-x=new]'));hold(700);setTimeout(()=>{lock=0;setAcct(nm);next()},RM?0:700)};
+  g.querySelector('[data-x=new]').onclick=go2;g.querySelector('[data-x=in]').onclick=go2})}
+
+/* follow */
+function follow(set,key,btn,label){requireAcct(()=>{if(GS.open)closeGs();set.has(key)?set.delete(key):set.add(key);if(btn){btn.classList.toggle('on',set.has(key));if(label)btn.textContent=set.has(key)?label[1]:label[0];A(btn,[{transform:'scale(.9)'},{transform:'none'}],{duration:SP.ms,easing:SP.e})}},'Follow places, topics and activities to hear about changes and new sessions.')}
+
+/* event sheet (from place pages and eligibility) */
+const SLOTS=['10:00','10:30','11:00','11:30'];
+function evAction(e){return e.full?'Join waitlist':e.one?'Book this time':e.signup?'Sign up':e.cap?'Book a place':'Save me a spot'}
+function openEvSheet(e,mode){AG.ev=e;const left=e.signup&&!e.full?`<p class="cap2">Sign-up needed · ${e.left} places left</p>`:'';
+ if(e.full||mode==='wait'){showGs(`<h2>${e.title} is full</h2><p class="bsub">${when(e)} · ${e.v.n}</p><p class="gp">Join the waitlist and we’ll tell you as soon as a place opens. You’ll have 12 hours to accept it.</p>
+  <p class="slab">Tell me by</p><div class="trow"><span>SMS to (718) •••• 0142</span><button class="tg" data-n="sms"></button></div><div class="trow"><span>Email</span><button class="tg off" data-n="eml"></button></div><div class="trow"><span>App notification</span><button class="tg" data-n="app"></button></div>
+  <button class="dark tap" data-x="go">Join waitlist</button>`,'G5 · Waitlist',g=>{g.querySelectorAll('.tg').forEach(t=>t.onclick=()=>t.classList.toggle('off'));
+   g.querySelector('[data-x=go]').onclick=()=>{const by=[...g.querySelectorAll('.tg:not(.off)')].map(t=>({sms:'text',eml:'email',app:'send an app notification'})[t.dataset.n]);
+    requireAcct(()=>{if(!MY.wait.includes(e))MY.wait.push(e);done('You’re 3rd on the waitlist',`${e.title}, ${when(e)}. We’ll ${by.length?by.join(' and '):'let you know'} as soon as a place opens.`)},'Create an account so we can hold your place on the waitlist.')}});return}
+ showGs(`<h2>${e.title}</h2><p class="bsub">${when(e)} · ${e.v.n}</p><div class="etags">${etags(e).map(t=>`<span>${t}</span>`).join('')}</div>${left}<p class="gp">${e.desc}</p>
+  ${e.one?`<p class="slab">Pick a time</p><div class="slots">${SLOTS.map((s,i)=>`<button class="slot${i===1?' gone':''}" data-s="${s}">${t12(s)}</button>`).join('')}</div>`:''}
+  <button class="dark tap" data-x="go">${evAction(e)}</button><button class="link" data-x="pl">About ${e.v.n}</button>`,e.one?'G6 · One-to-one':'G · Event',g=>{let slot=null;
+  g.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{g.querySelectorAll('.slot').forEach(x=>x.classList.remove('on'));b.classList.add('on');slot=b.dataset.s});
+  g.querySelector('[data-x=pl]').onclick=()=>{closeGs();const sl=plOf(e);if(!(PG.length&&PG[PG.length-1].arg===sl))openPage('place',sl)};
+  g.querySelector('[data-x=go]').onclick=()=>{if(e.one&&!slot){shake(g.querySelector('.slots'));return}
+   const fin=()=>{MY.book.push({e,slot});done(e.one?'Your one-to-one is booked':'You’re booked',e.one?`${fdate(e)} at ${t12(slot)} with Ana, benefits adviser, at ${e.v.n}. Bring any letters about benefits you already get.`:`${e.title}, ${when(e)}. We’ll text (718) •••• 0142 the morning of the session.`)};
+   if(e.signup||e.one)requireAcct(fin,e.one?'Create an account to book your one-to-one. Your adviser will see your answers, so you don’t have to repeat yourself.':'This class needs sign-up in advance. Create an account to confirm your place.');else fin()}})}
+
+/* pages */
+const PG=[];
+function pageHTML(kind,arg){
+ if(kind==='place'){const p=PLACES[arg],evs=placeEvents(arg),tops=[...new Set(evs.flatMap(e=>e.top.split(/;\s*/)).filter(Boolean))].slice(0,5),reg=MY.prog.has(arg);
+  return `<div class="ph" style="background:${BC[p.boro]||'#aaa6a6'}"><span class="url">gather.com/${arg}</span><h2>${p.n}</h2><p class="sub">${p.hood}, ${p.boro}</p>
+   <dl class="erows"><div><dt>Address</dt><dd>${p.addr}</dd></div><div><dt>Phone</dt><dd>${p.phone||'—'}</dd></div><div><dt>Open</dt><dd>${p.hours||'—'}</dd></div></dl>
+   <p class="sub">${p.about}</p>
+   <div class="row2"><button class="lt tap" data-x="reg">${reg?'Registered ✓':'Register for this programme'}</button><button class="lt ghost tap${MY.places.has(arg)?' on':''}" data-x="fol" style="flex:none;width:auto">${MY.places.has(arg)?'Following':'Follow'}</button></div></div>
+   ${ACCT?'':`<div class="sec"><div class="banner"><b>One account for all of it</b>Sign up once and use it at every centre, pantry and class on Gather. We’ll also show you services you may qualify for.<button class="lt tap" data-x="acct">Create a Gather account</button></div></div>`}
+   <div class="sec"><h3>Coming up here</h3>${evs.length?evs.slice(0,8).map(cardHTML).join(''):'<p class="note2">No sessions listed yet.</p>'}</div>
+   ${tops.length?`<div class="sec"><h3>Follow topics</h3><div class="chips">${tops.map(t=>`<button class="chip${MY.topics.has(t)?' on':''}" data-t="${t}">${t}</button>`).join('')}</div><p class="note2">Get a message when new sessions on these topics start near you.</p></div>`:''}`}
+ if(kind==='intake'){const st=arg.step,Q=INTAKE[st];return `<div class="idots">${INTAKE.map((_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}</div><h1 class="iq">${Q.q}</h1>${Q.h?`<p class="ihint">${Q.h}</p>`:''}
+   <div class="iopts${Q.multi?' multi':''}">${Q.o.map((o,i)=>`<button class="opt m tap${Q.multi&&arg.ans[st]&&arg.ans[st].includes(i)?' sel':''}" data-i="${i}" style="background:${Q.c[i%Q.c.length]}"><span>${o}</span></button>`).join('')}</div>
+   ${Q.multi?'<div class="sec"><button class="lt tap" data-x="nx">Next</button></div>':''}`}
+ if(kind==='elig'){const p=PLACES[arg]||PLACES['kew-gardens'],near=EV.filter(e=>e.d>=TODAY&&!e.kids&&e.v.boro===p.boro&&!e.ex&&plOf(e)!==arg);const seen=new Set(),nearU=near.filter(e=>!seen.has(e.title)&&seen.add(e.title)).slice(0,5);
+  return `<div class="ph" style="background:#9de464"><span class="url">Based on your answers</span><h2>You may also qualify for…</h2><p class="sub">These are a guide, not a decision. An adviser can check them with you.</p></div>
+   <div class="sec">${ELIG.filter(x=>x.show(MY.intake)).map(x=>`<div class="elig"><span class="why">${x.why}</span><b>${x.t}</b><p>${x.d}</p><button data-x="${x.k}">${x.b}</button></div>`).join('')}</div>
+   <div class="sec"><h3>Near your home in ${p.boro}</h3>${nearU.map(cardHTML).join('')}</div>`}
+ if(kind==='me'){const L=(arr,f)=>arr.length?arr.map(f).join(''):'<p class="note2">Nothing yet.</p>';
+  return `<div class="ph" style="background:#9de464"><span class="url">gather.com/me</span><h2>Hi ${ACCT?ACCT.name:''}</h2><p class="sub">Your Gather account · (718) 555 0142</p></div>
+   <div class="sec"><h3>Bookings</h3>${L(MY.book,b=>`<button class="mini c" style="background:${ecol(b.e)}" data-id="${b.e.id}"><b>${b.e.title}</b><small>${b.slot?fdate(b.e)+' · '+t12(b.slot):when(b.e)} · ${b.e.v.n}</small></button>`)}</div>
+   <div class="sec"><h3>Waitlists</h3>${L(MY.wait,e=>`<button class="mini" data-id="${e.id}"><b>${e.title}</b><small>3rd in line · ${when(e)}</small></button>`)}</div>
+   <div class="sec"><h3>Programmes</h3>${L([...MY.prog],s=>`<button class="mini" data-pl="${s}"><b>${PLACES[s].n}</b><small>Registered · ${PLACES[s].hood}</small></button>`)}</div>
+   <div class="sec"><h3>Following</h3>${L([...MY.places].map(s=>['pl',s]).concat([...MY.acts].map(a=>['a',a])),([k,v])=>k==='pl'?`<button class="mini" data-pl="${v}"><b>${PLACES[v].n}</b><small>Place</small></button>`:`<button class="mini"><b>${v}</b><small>Activity · we’ll tell you about changes</small></button>`)}
+   ${MY.topics.size?`<div class="chips">${[...MY.topics].map(t=>`<button class="chip on" data-t="${t}">${t}</button>`).join('')}</div>`:''}</div>
+   <div class="sec"><button class="link" data-x="out" style="color:#aaa6a6">Sign out</button></div>`}}
+function bindPage(p){const el=p.el;
+ el.querySelectorAll('.card').forEach(c=>c.onclick=()=>{if(!busy())openEvSheet(EVI[c.dataset.id])});
+ el.querySelectorAll('.chip[data-t]').forEach(c=>c.onclick=()=>follow(MY.topics,c.dataset.t,c));
+ el.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>openPage('place',b.dataset.pl));
+ el.querySelectorAll('.mini[data-id]').forEach(b=>b.onclick=()=>openEvSheet(EVI[b.dataset.id]));
+ const q=s=>el.querySelector(s);
+ if(p.kind==='place'){const sl=p.arg;
+  q('[data-x=reg]').onclick=()=>{if(MY.prog.has(sl)){shake(q('[data-x=reg]'));return}requireAcct(()=>{closeGs();setTimeout(()=>openPage('intake',{step:0,ans:[],place:sl}),RM?0:260)},`Register with ${PLACES[sl].n} using one Gather account. You can answer the intake questions from home.`)};
+  q('[data-x=fol]').onclick=e=>follow(MY.places,sl,e.currentTarget,['Follow','Following']);
+  const ac=q('[data-x=acct]');if(ac)ac.onclick=()=>requireAcct(()=>{closeGs();refreshPage()})}
+ if(p.kind==='intake'){const a=p.arg,Q=INTAKE[a.step];
+  el.querySelectorAll('.iopts .opt').forEach(b=>b.onclick=()=>{if(busy())return;const i=+b.dataset.i;
+   if(Q.multi){const s=a.ans[a.step]=a.ans[a.step]||[];s.includes(i)?s.splice(s.indexOf(i),1):s.push(i);b.classList.toggle('sel',s.includes(i));A(b,[{transform:'scale(.96)'},{transform:'none'}],{duration:SP.ms,easing:SP.e});return}
+   a.ans[a.step]=i;b.classList.add('sel');hold(380);setTimeout(()=>{lock=0;nextIntake(p)},RM?0:260)});
+  const nx=q('[data-x=nx]');if(nx)nx.onclick=()=>nextIntake(p)}
+ if(p.kind==='elig')el.querySelectorAll('.elig button').forEach(b=>b.onclick=()=>{const x=ELIG.find(y=>y.k===b.dataset.x);x.go(b)});
+ if(p.kind==='me')q('[data-x=out]').onclick=()=>{ACCT=null;meBtn.hidden=true;popPage()}}
+function nextIntake(p){const a=p.arg;if(a.step<INTAKE.length-1){a.step++;renderPageInPlace(p,1)}else{MY.intake=a.ans;MY.prog.add(a.place);const pl=a.place;
+ popPage(true,true);setTimeout(()=>openPage('elig',pl,{replace:true,pushed:true}),RM?0:60)}}
+function renderPageInPlace(p,dir){p.el.innerHTML=pageHTML(p.kind,p.arg);bindPage(p);p.el.scrollTop=0;if(dir)stagger([...p.el.children],0,40,18);caption()}
+function refreshPage(){const p=PG[PG.length-1];if(p)renderPageInPlace(p)}
+function openPage(kind,arg,o={}){const el=document.createElement('div');el.className='page';const p={kind,arg,el,hash:kind==='place'?arg:kind==='me'?'me':kind,pushed:o.pushed!=null?o.pushed:!o.replace};
+ PG.push(p);el.innerHTML=pageHTML(kind,arg);$('#pages').appendChild(el);bindPage(p);hold(480);
+ A(el,[{transform:'translateX(402px)'},{transform:'none'}],{duration:520,easing:EO});stagger([...el.children].slice(0,6),120,45,16);
+ try{if(o.replace)history.replaceState(null,'','#'+p.hash);else location.hash=p.hash}catch(e){}caption()}
+function popPage(silent,instant){const p=PG.pop();if(!p)return;if(instant)p.el.remove();else out(p.el,[{transform:'none'},{transform:'translateX(402px)'}],{duration:380,easing:EO},()=>p.el.remove());
+ if(PG.length&&PG[PG.length-1].kind==='place')renderPageInPlace(PG[PG.length-1]);caption()}
+function pageBack(){const p=PG[PG.length-1];if(p.kind==='intake'&&p.arg.step>0){p.arg.step--;renderPageInPlace(p,1);return}
+ if(p.pushed){try{history.back();return}catch(e){}}popPage();try{history.replaceState(null,'','#'+(PG.length?PG[PG.length-1].hash:cur))}catch(e){}}
+
+const INTAKE=[
+ {q:'How old are you?',o:['Under 60','60 to 64','65 or older'],c:['#5ea1c6','#e95028','#73a672']},
+ {q:'Who lives with you?',o:['Just me','One other person','Three or more'],c:['#ffaf00','#7c5fd8','#ec5c9c']},
+ {q:'What would help right now?',h:'Pick as many as you like.',multi:1,o:['Food and meals','Health and exercise','Company and things to do','Money and benefits','Getting around'],c:['#e46468','#64e495','#f6d11a','#9de464','#4ca4d7']},
+ {q:'Do you get any benefits now?',o:['Yes','No','I’m not sure'],c:['#73a672','#e95028','#aaa6a6']}];
+const ELIG=[
+ {k:'meals',why:'Because you’re 60 or older',t:'Home-delivered meals',d:'A hot meal brought to your door on weekdays if it’s hard to cook or get out.',b:'Find out more',show:a=>!a||a[0]!==0,go:b=>{b.textContent='We’ll text you the details ✓';b.disabled=true}},
+ {k:'snap',why:'Because you asked about food',t:'Help with food costs (SNAP)',d:'Money each month for groceries. An adviser can check if you qualify and fill in the form with you.',b:'Book a one-to-one',show:()=>true,go:()=>openEvSheet(EVI.pa3)},
+ {k:'fare',why:'Because you’re 65 or older',t:'Reduced-fare MetroCard',d:'Half-price subway and bus rides.',b:'Find out more',show:a=>!a||a[0]===2,go:b=>{b.textContent='We’ll text you the details ✓';b.disabled=true}},
+ {k:'heat',why:'Because you get no benefits yet',t:'Help with heating bills (HEAP)',d:'A yearly payment towards heating costs in winter.',b:'Book a one-to-one',show:a=>!a||a[3]!==0,go:()=>openEvSheet(EVI.pa3)}];
 
 /* screen changes */
 function slide(f,t,dir){t.hidden=false;A(t,[{transform:`translateX(${dir*402}px)`},{transform:'none'}],{duration:540,easing:EO});out(f,[{transform:'none',opacity:1},{transform:`translateX(${-dir*130}px)`,opacity:0}],{duration:540,easing:EO},()=>{f.hidden=true})}
@@ -628,21 +821,22 @@ function go(to){if(to===cur||busy())return;const from=cur,dir=ORDER.indexOf(to)>
  else if(from==='booking'&&to==='confirm')toConfirm();
  if(to==='who'&&S.who!=null)setTimeout(()=>{if(cur==='who'&&UI.who!=='tray'){lock=0;openTray()}},RM?0:420);
  caption()}
-function back(){if(busy())return;if(UI.sheet){closeSheet();return}
+function back(){if(busy())return;if(GS.open){closeGs();return}if(PG.length){pageBack();return}if(UI.sheet){closeSheet();return}
  if(cur==='confirm'){go('detail');return}
  if(cur==='who'){if(UI.who==='tray')closeTray();else A($('#bback'),[{transform:'none'},{transform:'translateX(-6px)'},{transform:'none'}],{duration:280});return}
  go(hist.length>1?hist[hist.length-2]:ORDER[ORDER.indexOf(cur)-1])}
 $('#bback').onclick=back;
 let repl=false;function setHash(n){try{if(location.hash.slice(1)===n)return;if(repl){history.replaceState(null,'','#'+n);repl=false}else location.hash=n}catch(e){}}
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(!ORDER.includes(h)||h===cur)return;if(UI.sheet){UI.sheet=null;scrim.classList.remove('on');sheet.hidden=true}lock=0;if(UI.who==='tray'&&h!=='who'){tray.hidden=true;scrim.classList.remove('on');UI.who='tiles'}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(GS.open)closeGs();if(PG.length){if(h!==PG[PG.length-1].hash){lock=0;popPage()}return}if(!ORDER.includes(h)||h===cur)return;if(UI.sheet){UI.sheet=null;scrim.classList.remove('on');sheet.hidden=true}lock=0;if(UI.who==='tray'&&h!=='who'){tray.hidden=true;scrim.classList.remove('on');UI.who='tiles'}
  if(h==='who'&&cur==='confirm'){restart();return}
  if(h==='booking'&&cur==='confirm'){repl=true;go('detail');history.back();return}
  if(ORDER.indexOf(h)>ORDER.indexOf(cur)+1&&!hist.includes(h)){setHash(cur);return}
  go(h)});
-try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+const H0=location.hash.slice(1);try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+if(PLACES[H0])setTimeout(()=>{lock=0;openPage('place',H0,{replace:true})},RM?0:250);
 addEventListener('keydown',e=>{if(e.key==='Escape')back()});
 
-function restart(){lock=0;if(UI.who==='tray'){tray.hidden=true;scrim.classList.remove('on')}if(UI.sheet){UI.sheet=null;scrim.classList.remove('on');sheet.hidden=true}
+function restart(){lock=0;closeGs();while(PG.length)PG.pop().el.remove();ACCT=null;meBtn.hidden=true;Object.assign(MY,{book:[],wait:[],prog:new Set(),places:new Set(),topics:new Set(),acts:new Set(),intake:null});if(UI.who==='tray'){tray.hidden=true;scrim.classList.remove('on')}if(UI.sheet){UI.sheet=null;scrim.classList.remove('on');sheet.hidden=true}
  if(!bs.hidden)out(bs,[{transform:getComputedStyle(bs).transform},{transform:'translateY(100%)'}],{duration:380,easing:EI},()=>{bs.hidden=true;bs.className='';$('#bk').hidden=false;$('#cf').hidden=true});
  ['where','what','when','agenda','detail'].forEach(n=>{const v=V(n);if(!v.hidden)out(v,[{opacity:1},{opacity:0}],{duration:280},()=>{v.hidden=true;$('#stack').classList.remove('dim','gone')})});
  Object.assign(S,{who:null,boro:null,dist:null,type:null,sub:null,freq:0,times:new Set(),plan:'term',sms:true});Object.assign(BK,{eml:true,app:false,on:{}});S.acc.clear();S.times.clear();
@@ -652,9 +846,10 @@ function restart(){lock=0;if(UI.who==='tray'){tray.hidden=true;scrim.classList.r
  A($('#who-tiles .lbl'),[{opacity:0},{opacity:1}],{duration:300,delay:wasOn?0:240});
  [...tilesEl.children].forEach((t,j)=>A(t,[{opacity:0,transform:'translateY(28px) scale(.94)'},{opacity:1,transform:'none'}],{duration:SP.ms,easing:SP.e,delay:(wasOn?0:240)+j*50}));caption()}
 document.querySelectorAll('[data-restart]').forEach(b=>b.onclick=restart);
+$('#cfacct').onclick=()=>{if(busy())return;if(ACCT){openPage('me');return}requireAcct(()=>{closeGs();renderConfirm()},'Keep this booking and book again without filling the form.')};
 $('#restart').onclick=restart;
 
-function caption(){const sh=UI.sheet;const m={who:UI.who==='tray'?'P02 · Who: '+WHO[S.who].n:'P01 · Who',where:sh?`P04 · Where: ${BORO[S.boro].n} list`:UI.where==='picked'?'P05 · Where: picked':'P03 · Where: borough',what:sh?'P07 · What: Social list':UI.what==='picked'?'P08 · What: picked':'P06 · What: type',when:'P09 · When',agenda:AG.tab==='cal'?(AG.mode==='we'?'P10c · Agenda: month, weekends':'P10b · Agenda: month, weekdays'):'P10 · Agenda: list',detail:'P11 · Event detail',booking:'P12 · Booking',confirm:'P13 · Confirmation'};
+function caption(){phone.classList.toggle('pg',PG.length>0);if(GS.open&&GS.label){$('#frame').textContent=GS.label;return}if(PG.length){const p=PG[PG.length-1];$('#frame').textContent=p.kind==='place'?'G1 · Place: '+PLACES[p.arg].n:p.kind==='intake'?`G3 · Intake ${p.arg.step+1}/4`:p.kind==='elig'?'G4 · You may also qualify':'G7 · My Gather';return}const sh=UI.sheet;const m={who:UI.who==='tray'?'P02 · Who: '+WHO[S.who].n:'P01 · Who',where:sh?`P04 · Where: ${BORO[S.boro].n} list`:UI.where==='picked'?'P05 · Where: picked':'P03 · Where: borough',what:sh?'P07 · What: Social list':UI.what==='picked'?'P08 · What: picked':'P06 · What: type',when:'P09 · When',agenda:AG.tab==='cal'?(AG.mode==='we'?'P10c · Agenda: month, weekends':'P10b · Agenda: month, weekdays'):'P10 · Agenda: list',detail:'P11 · Event detail',booking:'P12 · Booking',confirm:'P13 · Confirmation'};
  let t=m[cur];$('#frame').textContent=t}
 updateProg();caption();
 }
